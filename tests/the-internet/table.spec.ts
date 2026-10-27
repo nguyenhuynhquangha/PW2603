@@ -1,10 +1,5 @@
-import {test,expect} from '@playwright/test'
-test('verify full name', async ({page}) =>{
-    await page.goto('https://the-internet.herokuapp.com/tables')
-    //print table content
-    const tableContent = await page.locator('#table1').textContent();
-    console.log(tableContent);   
-});  
+import { test, expect } from './fixtures/the-internet.fixture'
+// import test runner và assertion helper từ Playwright
 
 
 test.describe('table1 tests', () => {
@@ -20,7 +15,7 @@ test.describe('table1 tests', () => {
                 const cells = row.querySelectorAll('td');
                 return {
                     firstName: cells[1].innerText,
-                    lastName: cells[0].innerText,       
+                    lastName: cells[0].innerText,
                     due: cells[3].innerText.replace('$', ''),
                 };
             });
@@ -33,7 +28,7 @@ test.describe('table1 tests', () => {
         const maxDueValue = tableData[0].due;
         const maxDuePerson = tableData.find(person => person.due === maxDueValue);
         const firstName = maxDuePerson?.firstName;
-        const lastName = maxDuePerson?.lastName;    
+        const lastName = maxDuePerson?.lastName;
         expect(`${firstName} ${lastName}`).toBe('Jason Doe');
     });
 
@@ -44,5 +39,21 @@ test.describe('table1 tests', () => {
         const minDuePersons = tableData.filter(person => person.due === minDueValue);
         const fullNames = minDuePersons.map(person => `${person.firstName} ${person.lastName}`);
         expect(fullNames).toEqual([ 'John Smith','Tim Conway']);
-    }); 
+    });
+});
+
+
+test.describe('table1 tests POM', () => {
+    test.beforeEach(async ({ tablePage }) => {
+        await tablePage.goto();
+        await tablePage.getTable1Data();
+    });
+
+    test('verify fullname of max due person - POM', async ({ tablePage }) => {
+        expect(await tablePage.getFullNameOfMaxDuePerson()).toBe('Jason Doe');
+    });
+
+    test('verify min due person full name - POM',  async ({ tablePage }) => {
+        expect(await tablePage.getFullNamesOfMinDuePersons()).toEqual([ 'John Smith','Tim Conway']);
+    });
 });
